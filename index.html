@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DarkStar Studio</title>
+
+<!-- GSAP -->
+<script src="https://unpkg.com/gsap@3/dist/gsap.min.js"></script>
+<script src="https://unpkg.com/gsap@3/dist/ScrollTrigger.min.js"></script>
+
+<style>
+
+  html{
+    filter: saturate(120%) contrast(115%) brightness(105%);
+  }
+/* RESET */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Poppins", system-ui, sans-serif;
+}
+
+body {
+  background: #000;
+  color: #fff;
+  overflow-x: hidden;
+}
+
+/* LOADER */
+#loader {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle, #0b1c2d, #000);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  z-index: 9999;
+}
+
+/* HERO */
+.scroll-section {
+  height: 100vh;
+  position: relative;
+}
+
+canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: brightness(1);
+}
+
+/* OVERLAY */
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(5, 20, 35, 0.55),
+    rgba(5, 10, 25, 0.85)
+  );
+  z-index: 1;
+}
+
+/* NAVBAR */
+.navbar {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90%;
+  padding: 14px 32px;
+  background: rgba(10, 30, 50, 0.55);
+  backdrop-filter: blur(14px);
+  border-radius: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 3;
+}
+
+.navbar .logo {
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+
+.navbar ul {
+  list-style: none;
+  display: flex;
+  gap: 26px;
+}
+
+.navbar li {
+  cursor: pointer;
+  opacity: 0.85;
+  transition: opacity 0.3s;
+}
+
+.navbar li:hover {
+  opacity: 1;
+}
+
+/* HERO CONTENT */
+.hero-content {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.hero-content h1 {
+  font-size: clamp(3rem, 7vw, 6rem);
+  font-weight: 700;
+  margin-bottom: 14px;
+  -webkit-text-stroke: 3.5px #d0c4ff;
+  color: white;
+}
+
+.hero-content p {
+  font-size: 1.1rem;
+  opacity: 0.85;
+  margin-bottom: 36px;
+}
+
+/* BUTTONS */
+.hero-buttons {
+  display: flex;
+  gap: 20px;
+}
+
+.hero-buttons button {
+  padding: 14px 32px;
+  font-size: 1rem;
+  border-radius: 30px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+/* PRIMARY */
+.hero-buttons .primary {
+  background: #7c5cff;
+  color: white;
+  border: 2.5px solid #7c5cff;
+}
+
+.hero-buttons .primary:hover {
+  box-shadow: 0 0px 30px rgba(124, 92, 255, 0.6);
+  background: #9f87ff;
+}
+
+/* SECONDARY */
+.hero-buttons .secondary {
+  background: transparent;
+  border: 2.5px solid rgba(255,255,255,0.4);
+  color: white;
+}
+
+.hero-buttons .secondary:hover {
+  background: rgba(255,255,255,0.1);
+}
+
+/* NEXT SECTION */
+.content {
+  height: 100vh;
+  background: #0a0a0a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+}
+/* WHY US SECTION */
+.why-us {
+  min-height: 100vh;
+  padding: 120px 8%;
+  background: radial-gradient(circle at top, #0b1c2d, #05080f);
+  text-align: center;
+}
+
+.why-us h2 {
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  margin-bottom: 12px;
+}
+
+.why-us .subtitle {
+  font-size: 1.1rem;
+  opacity: 0.8;
+  margin-bottom: 80px;
+}
+
+.why-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 32px;
+}
+
+.why-card {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(12px);
+  padding: 32px;
+  border-radius: 22px;
+  transition: transform 0.4s ease, box-shadow 0.4s ease;
+}
+
+.why-card:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 20px 40px rgba(124, 92, 255, 0.25);
+  background: rgba(155, 155, 255, 0.1);
+  transition: 0.4s ease;
+}
+
+.why-card h3 {
+  font-size: 1.3rem;
+  margin-bottom: 14px;
+}
+
+.why-card p {
+  font-size: 0.95rem;
+  opacity: 0.85;
+  line-height: 1.6;
+}
+/* NAVBAR LINKS RESET */
+.nav-links a {
+  color: rgba(255, 255, 255, 0.85);
+  text-decoration: none;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  position: relative;
+  transition: color 0.3s ease;
+  font-size: 20px;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+}
+
+/* Hover Effect */
+.nav-links a:hover {
+  color: #7c5cff;
+}
+
+/* Underline Animation */
+.nav-links a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -6px;
+  width: 0%;
+  height: 2px;
+  background: linear-gradient(90deg, #7c5cff, #00e0ff);
+  transition: width 0.3s ease;
+}
+
+.nav-links a:hover::after {
+  width: 100%;
+}
+
+/* Remove visited purple */
+.nav-links a:visited {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* AUTH BUTTONS */
+.auth-buttons {
+  display: flex;
+  gap: 14px;
+}
+
+.btn {
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  border: none;
+}
+
+.btn.ghost {
+  background: rgba(255, 255, 255, 0.05);
+  color: white;
+  border: 2px solid rgba(255,255,255,0.3);
+  transition: 0.4s ease;
+}
+
+.btn.ghost:hover{
+  background: rgba(255, 255, 255, 0.2);
+  transition: 0.4s ease;
+}
+
+.btn.solid {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #7c5cff, #00e0ff);
+  color: #000;
+  font-weight: 600;
+}
+
+.btn.solid span {
+  position: relative;
+  z-index: 2;
+}
+
+.btn.solid::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, #00e0ff, #7c5cff);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  z-index: 1;
+}
+
+.btn.solid:hover::after {
+  opacity: 1;
+}
+
+
+.btn.full {
+  width: 100%;
+  margin-top: 10px;
+}
+
+/* AUTH MODAL */
+.auth-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.4s ease;
+  z-index: 999;
+}
+
+.auth-modal.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.auth-box {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.2);
+  padding: 40px;
+  width: 360px;
+  border-radius: 24px;
+  text-align: center;
+  position: relative;
+}
+
+.auth-box h2 {
+  margin-bottom: 20px;
+}
+
+.auth-box input {
+  width: 100%;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  border: none;
+  outline: none;
+  background: rgba(255,255,255,0.15);
+  color: white;
+}
+
+.auth-box input::placeholder {
+  color: rgba(255,255,255,0.6);
+}
+
+.close {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.switch {
+  margin-top: 18px;
+  font-size: 0.9rem;
+}
+
+.switch a {
+  color: #7c5cff;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+
+</style>
+</head>
+
+<body>
+
+<div id="loader">Loading 0%</div>
+
+<section class="scroll-section">
+  <canvas id="heroCanvas"></canvas>
+
+  <div class="hero-overlay"></div>
+
+  <nav class="navbar">
+  <div class="logo">AbhiNov</div>
+
+  <ul class="nav-links">
+    <li><a href="#home">Home</a></li>
+    <li><a href="games.html">Games</a></li>
+    <li><a href="devlogs.html">Devlogs</a></li>
+	<div class="auth-buttons">
+  <button class="btn ghost" onclick="openAuth('signin')">Sign In</button>
+  <button class="btn solid" onclick="openAuth('signup')">
+  <span>Sign Up</span>
+</button>
+</div>
+
+  </ul>
+</nav>
+
+
+  <div class="hero-content">
+    <h1>DarkStar Studio</h1>
+    <p>Crafting Next-Gen Game Experiences</p>
+    <div class="hero-buttons">
+      <button class="primary">Explore Games</button>
+      <button class="secondary">Work With Us</button>
+    </div>
+  </div>
+</section>
+
+<section class="why-us">
+  <h2>Why DarkStar Studio?</h2>
+  <p class="subtitle">
+    We don’t just build games — we craft experiences players remember.
+  </p>
+
+  <div class="why-grid">
+    <div class="why-card">
+      <h3>🎮 Player-First Design</h3>
+      <p>
+        Every mechanic, animation, and interaction is designed with the
+        player’s emotions in mind.
+      </p>
+    </div>
+
+    <div class="why-card">
+      <h3>⚡ Cutting-Edge Tech</h3>
+      <p>
+        We use modern engines, optimized pipelines, and next-gen visuals to
+        deliver smooth performance.
+      </p>
+    </div>
+
+    <div class="why-card">
+      <h3>🧠 Creative Storytelling</h3>
+      <p>
+        Our games aren’t just playable — they’re memorable, immersive, and
+        story-driven.
+      </p>
+    </div>
+
+    <div class="why-card">
+      <h3>🚀 Indie Spirit, Pro Quality</h3>
+      <p>
+        We move fast like an indie, but polish like a AAA studio.
+      </p>
+    </div>
+  </div>
+</section>
+
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+/* CONFIG */
+const frameCount = 120; // set EXACT number
+const currentFrame = i =>
+  `frames/ezgif-frame-${String(i).padStart(3, "0")}.jpg`;
+
+const canvas = document.getElementById("heroCanvas");
+const ctx = canvas.getContext("2d");
+const loader = document.getElementById("loader");
+
+const images = [];
+let loaded = 0;
+const seq = { frame: 0 };
+
+/* RESIZE */
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  render();
+}
+window.addEventListener("resize", resizeCanvas);
+
+/* PRELOAD */
+for (let i = 0; i < frameCount; i++) {
+  const img = new Image();
+  img.src = currentFrame(i + 1);
+
+  img.onload = img.onerror = () => {
+    loaded++;
+    loader.innerText = `Loading ${Math.floor((loaded / frameCount) * 100)}%`;
+    if (loaded === frameCount) start();
+  };
+
+  images.push(img);
+}
+
+/* DRAW */
+function render() {
+  const img = images[seq.frame];
+  if (!img) return;
+
+  const scale = Math.max(
+    canvas.width / img.width,
+    canvas.height / img.height
+  );
+
+  const x = (canvas.width - img.width * scale) / 2;
+  const y = (canvas.height - img.height * scale) / 2;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(img, x, y, img.width * scale, img.height * scale);
+}
+
+/* START */
+function start() {
+  loader.style.display = "none";
+  resizeCanvas();
+
+  gsap.to(seq, {
+    frame: frameCount - 1,
+    snap: "frame",
+    ease: "none",
+    scrollTrigger: {
+      trigger: ".scroll-section",
+      start: "top top",
+      end: "+=2200",
+      scrub: 1,
+      pin: true,
+      anticipatePin: 1
+    },
+    onUpdate: render
+  });
+
+  gsap.from(".navbar", {
+    y: -40,
+    opacity: 0,
+    duration: 1.2,
+    ease: "power3.out"
+  });
+
+  gsap.from(".hero-content > *", {
+    opacity: 0,
+    y: 30,
+    stagger: 0.15,
+    duration: 1.2,
+    ease: "power3.out",
+    delay: 0.3
+  });
+
+  gsap.to("#heroCanvas", {
+  opacity: 0,
+  scrollTrigger: {
+    trigger: ".scroll-section",
+    start: "60% top",
+    end: "bottom top",
+    scrub: true
+  }
+});
+
+  gsap.to("#heroCanvas", {
+  opacity: 0,
+  scrollTrigger: {
+    trigger: ".scroll-section",
+    start: "top top",
+    end: "bottom top",
+    scrub: true
+  }
+});
+
+
+}
+</script>
+
+<div class="auth-modal" id="authModal">
+  <div class="auth-box">
+    <span class="close" onclick="closeAuth()">×</span>
+
+    <h2 id="authTitle">Sign In</h2>
+
+    <form id="authForm">
+      <input type="email" placeholder="Email" required />
+      <input type="password" placeholder="Password" required />
+
+      <button type="submit" class="btn solid full">
+  <span>Continue</span>
+</button>
+
+    </form>
+
+    <p class="switch">
+      <span id="switchText">Don’t have an account?</span>
+      <a href="#" onclick="switchAuth()">Sign Up</a>
+    </p>
+  </div>
+</div>
+
+
+<script>
+  window.mode = "signin";
+
+  function updateAuth() {
+    document.getElementById("authTitle").innerText =
+      window.mode === "signin" ? "Sign In" : "Create Account";
+
+    document.getElementById("switchText").innerText =
+      window.mode === "signin"
+        ? "Don’t have an account?"
+        : "Already have an account?";
+  }
+
+  window.openAuth = function (type) {
+    window.mode = type;
+    document.getElementById("authModal").classList.add("active");
+    updateAuth();
+  };
+
+  window.closeAuth = function () {
+    document.getElementById("authModal").classList.remove("active");
+  };
+
+  window.switchAuth = function () {
+    window.mode = window.mode === "signin" ? "signup" : "signin";
+    updateAuth();
+  };
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+  const supabase = supabase.createClient(
+    "ncuupbszpbzlgbbdlgna",
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5jdXVwYnN6cGJ6bGdiYmRsZ25hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA5ODg0NTksImV4cCI6MjA4NjU2NDQ1OX0.Dp7sqXNaqmFYriQQvM3yHddD8axRNgGBv8DEmUaiTPk"
+  );
+
+  const form = document.getElementById("authForm");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const email = form.querySelector('input[type="email"]').value;
+    const password = form.querySelector('input[type="password"]').value;
+
+    let result;
+
+    if (window.mode === "signup") {
+      result = await supabase.auth.signUp({ email, password });
+    } else {
+      result = await supabase.auth.signInWithPassword({ email, password });
+    }
+
+    if (result.error) {
+      alert(result.error.message);
+    } else {
+      closeAuth();
+      updateNavbar();
+    }
+  });
+
+  async function updateNavbar() {
+    const { data } = await supabase.auth.getUser();
+    if (data.user) {
+      document.querySelector(".auth-buttons").innerHTML =
+        `<button class="btn ghost" onclick="logout()">Logout</button>`;
+    }
+  }
+
+  async function logout() {
+    await supabase.auth.signOut();
+    location.reload();
+  }
+
+  updateNavbar();
+</script>
+
+
+</body>
+</html>
